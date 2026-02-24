@@ -347,13 +347,15 @@ func cpuOptions(cpuOptions *v1.CPUOptions) *ec2types.LaunchTemplateCpuOptionsReq
 	if cpuOptions == nil {
 		return nil
 	}
-	return &ec2types.LaunchTemplateCpuOptionsRequest{
-		CoreCount:          cpuOptions.CoreCount,
-		ThreadsPerCore:    cpuOptions.ThreadsPerCore,
-		// Note: NestedVirtualization is not yet supported in the AWS SDK v2 for CPU options
-		// This field is added for future compatibility when AWS adds support
-		// NestedVirtualization: cpuOptions.NestedVirtualization,
+	req := &ec2types.LaunchTemplateCpuOptionsRequest{
+		CoreCount:      cpuOptions.CoreCount,
+		ThreadsPerCore: cpuOptions.ThreadsPerCore,
 	}
+	// Convert NestedVirtualization from *string to NestedVirtualizationSpecification
+	if cpuOptions.NestedVirtualization != nil {
+		req.NestedVirtualization = ec2types.NestedVirtualizationSpecification(*cpuOptions.NestedVirtualization)
+	}
+	return req
 }
 
 // hydrateCache queries for existing Launch Templates created by Karpenter for the current cluster and adds to the LT cache.
